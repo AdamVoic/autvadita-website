@@ -1,0 +1,6 @@
+{
+  "name": "AUTVADITA — BMW ir MINI servisas Vilniuje",
+  "description": "Specializuotas nepriklausomas BMW ir MINI automobilių servisas Vilniuje. Kompiuterinė diagnostika, variklių, važiuoklės, xDrive ir elektronikos remontas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
