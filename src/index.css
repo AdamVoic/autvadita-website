@@ -27,6 +27,10 @@
     overflow-x: clip;
   }
 
+  section[id] {
+    scroll-margin-top: 5.5rem;
+  }
+
   h1, h2, h3, h4 {
     text-wrap: balance;
   }
