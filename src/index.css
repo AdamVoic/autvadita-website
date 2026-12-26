@@ -45,6 +45,24 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Keep the vehicle visible above the copy on narrow screens. */
+@media (max-width: 1023px) {
+  .hero-stage { min-height: 100svh; justify-content: flex-end; }
+  .hero-image-panel {
+    height: clamp(240px, 49svh, 440px);
+    bottom: auto;
+  }
+  .hero-image-panel > img { object-position: 70% center; }
+  .hero-image-panel > div { background: none; }
+  .hero-image-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(9,10,12,.18) 35%, rgba(9,10,12,.35) 58%, #090A0C 100%);
+  }
+  .hero-content { padding-top: clamp(205px, 39svh, 350px); padding-bottom: 0; }
+}
+
 /* Subtle architectural grid texture for schematic service panels */
 .schematic-grid {
   background-image:

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { LanguageProvider } from './context/LanguageContext';
@@ -8,17 +8,17 @@ import { Footer } from './components/Footer';
 import { MobileActionBar } from './components/MobileActionBar';
 import { CookieSettingsModal } from './components/CookieSettingsModal';
 import { HomePage } from './pages/HomePage';
-import { ServicesPage } from './pages/ServicesPage';
-import { ServiceDetailPage } from './pages/ServiceDetailPage';
-import { AboutPage } from './pages/AboutPage';
-import { GalleryPage } from './pages/GalleryPage';
-import { FaqPage } from './pages/FaqPage';
-import { ContactPage } from './pages/ContactPage';
-import { BookingPage } from './pages/BookingPage';
-import { ParkingPage } from './pages/ParkingPage';
-import { EuProjectsPage } from './pages/EuProjectsPage';
-import { PrivacyPage } from './pages/PrivacyPage';
-import { NotFoundPage } from './pages/NotFoundPage';
+const ServicesPage = lazy(() => import('./pages/ServicesPage').then(m => ({ default: m.ServicesPage })));
+const ServiceDetailPage = lazy(() => import('./pages/ServiceDetailPage').then(m => ({ default: m.ServiceDetailPage })));
+const AboutPage = lazy(() => import('./pages/AboutPage').then(m => ({ default: m.AboutPage })));
+const GalleryPage = lazy(() => import('./pages/GalleryPage').then(m => ({ default: m.GalleryPage })));
+const FaqPage = lazy(() => import('./pages/FaqPage').then(m => ({ default: m.FaqPage })));
+const ContactPage = lazy(() => import('./pages/ContactPage').then(m => ({ default: m.ContactPage })));
+const BookingPage = lazy(() => import('./pages/BookingPage').then(m => ({ default: m.BookingPage })));
+const ParkingPage = lazy(() => import('./pages/ParkingPage').then(m => ({ default: m.ParkingPage })));
+const EuProjectsPage = lazy(() => import('./pages/EuProjectsPage').then(m => ({ default: m.EuProjectsPage })));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage').then(m => ({ default: m.PrivacyPage })));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -49,6 +49,7 @@ function AnimatedRoutes() {
         exit={{ opacity: 0 }}
         transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
       >
+        <Suspense fallback={<div className="min-h-[50svh]" aria-busy="true" />}>
         <Routes location={location}>
           <Route path="/" element={<HomePage />} />
           <Route path="/paslaugos" element={<ServicesPage />} />
@@ -63,6 +64,7 @@ function AnimatedRoutes() {
           <Route path="/privatumo-politika" element={<PrivacyPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        </Suspense>
       </motion.div>
     </AnimatePresence>
   );
