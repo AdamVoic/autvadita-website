@@ -49,6 +49,7 @@ export function BookingForm({ initialServiceSlug = '' }: BookingFormProps) {
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
+  const [submissionFailed, setSubmissionFailed] = useState(false);
   const [result, setResult] = useState<BookingSubmissionResult | null>(null);
   const [calendarMonth, setCalendarMonth] = useState<Date>(getInitialMonth);
 
@@ -159,9 +160,12 @@ export function BookingForm({ initialServiceSlug = '' }: BookingFormProps) {
     }
 
     setSubmitting(true);
+    setSubmissionFailed(false);
     try {
       const submission = await submitAppointmentRequest(form);
       setResult(submission);
+    } catch {
+      setSubmissionFailed(true);
     } finally {
       setSubmitting(false);
     }
@@ -274,6 +278,12 @@ export function BookingForm({ initialServiceSlug = '' }: BookingFormProps) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-8">
+      {submissionFailed && (
+        <div role="alert" className="border border-red-400/50 bg-red-400/10 p-4 text-sm text-red-200">
+          {language === 'lt' ? 'Nepavyko pateikti užklausos. Bandykite dar kartą arba skambinkite' : 'Не удалось отправить запрос. Попробуйте ещё раз или позвоните'}{' '}
+          <a className="underline" href={SITE_CONFIG.phonePrimaryHref}>{SITE_CONFIG.phonePrimary}</a>.
+        </div>
+      )}
       {/* Explicit Demo Mode Banner */}
       <div className="border border-[#0066FF]/40 bg-[#0066FF]/[0.07] p-4 sm:p-5 flex items-start gap-3.5">
         <Info className="w-4 h-4 text-[#6FA6FF] shrink-0 mt-0.5" aria-hidden="true" />
