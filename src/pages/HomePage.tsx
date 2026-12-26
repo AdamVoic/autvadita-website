@@ -11,6 +11,7 @@ import {
   ExternalLink,
   ShieldCheck,
   Star,
+  Phone,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { MEDIA_ASSETS, SITE_CONFIG } from '../data/siteConfig';
@@ -24,6 +25,8 @@ import { Accordion } from '../components/Accordion';
 import { LightboxModal } from '../components/LightboxModal';
 import { ContactSectionContent } from '../components/ContactMapEmbed';
 import { usePageSeo } from '../utils/seo';
+import { ServiceFinder } from '../components/ServiceFinder';
+import { WorkshopStatus } from '../components/WorkshopStatus';
 
 const TRUST_ICONS = [ShieldCheck, Cpu, Award, Star];
 
@@ -130,6 +133,9 @@ export function HomePage() {
               >
                 <span>{t.hero.secondaryCta}</span>
               </a>
+              <a href={SITE_CONFIG.phonePrimaryHref} className="inline-flex items-center justify-center gap-2 rounded-md border border-white/25 hover:border-white text-white text-sm font-semibold px-5 py-4 transition-colors">
+                <Phone className="w-4 h-4" aria-hidden="true" /> {language === 'lt' ? 'Skambinti' : 'Позвонить'}
+              </a>
             </motion.div>
 
             {/* Clickable Google Rating (unboxed clean metadata) */}
@@ -170,6 +176,10 @@ export function HomePage() {
           </div>
         </div>
 
+        <div className="relative z-10 mx-5 mb-20 sm:mx-8 lg:absolute lg:right-12 lg:bottom-10 lg:mx-0 lg:mb-0">
+          <WorkshopStatus />
+        </div>
+
         {/* Minimalist scroll indicator */}
         <div className="hidden md:flex absolute bottom-8 left-1/2 -translate-x-1/2 z-10">
           <a
@@ -205,6 +215,8 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      <ServiceFinder />
 
       {/* 3. SERVICES SECTION (Dark editorial asymmetric grid) */}
       <section id="paslaugos" className="bg-[#090A0C] py-24 sm:py-32">

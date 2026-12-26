@@ -3,11 +3,13 @@ import { useLanguage } from '../context/LanguageContext';
 import { BookingForm } from '../components/BookingForm';
 import { FadeReveal } from '../components/MotionPrimitives';
 import { usePageSeo } from '../utils/seo';
+import { SERVICES } from '../data/services';
 
 export function BookingPage() {
   const [params] = useSearchParams();
   const { language, t } = useLanguage();
-  const initialServiceSlug = params.get('service') ?? '';
+  const requestedService = params.get('service') ?? '';
+  const initialServiceSlug = SERVICES.some((service) => service.slug === requestedService) ? requestedService : '';
 
   usePageSeo({
     title:
