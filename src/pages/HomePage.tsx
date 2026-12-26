@@ -65,9 +65,9 @@ export function HomePage() {
   return (
     <div className="w-full overflow-x-clip">
       {/* 1. HERO SECTION */}
-      <section className="relative min-h-[100svh] flex flex-col justify-end lg:justify-center bg-[#090A0C] overflow-hidden">
+      <section className="relative min-h-[min(820px,100svh)] flex flex-col justify-end lg:justify-center bg-[#090A0C] overflow-hidden hero-stage">
         {/* Background cinematic photograph */}
-        <div className="absolute inset-0">
+        <div className="absolute inset-0 hero-image-panel">
           <SafeImage
             src={MEDIA_ASSETS.heroWorkshop}
             alt={t.hero.heroImgAlt}
@@ -75,19 +75,20 @@ export function HomePage() {
             className="w-full h-full object-cover object-[68%_center] sm:object-[72%_center] lg:object-right hero-zoom"
           />
           {/* Measured dark scrims for strong editorial legibility */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#090A0C]/95 via-[#090A0C]/72 to-[#090A0C]/20" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#090A0C]/95 via-[#090A0C]/65 to-[#090A0C]/10" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#090A0C] via-transparent to-[#090A0C]/45" />
         </div>
 
         {/* Hero Foreground */}
-        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-32 pb-20 lg:py-36">
-          <div className="max-w-2xl space-y-7">
+        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 hero-content lg:py-32">
+          <div className="max-w-2xl space-y-5 sm:space-y-7">
             <motion.p
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-              className="text-[11px] sm:text-xs font-medium tracking-[0.22em] uppercase text-[#C2C6CE]"
+              className="flex items-center gap-3 text-[10px] sm:text-xs font-semibold tracking-[0.18em] uppercase text-[#C2C6CE]"
             >
+              <span className="h-0.5 w-7 bg-[#3985FF] shrink-0" aria-hidden="true" />
               {t.hero.eyebrow}
             </motion.p>
 
@@ -95,7 +96,7 @@ export function HomePage() {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="text-[clamp(2.5rem,5.4vw,4.75rem)] font-bold tracking-[-0.03em] leading-[1.03] text-white"
+              className="text-[clamp(2.45rem,5.4vw,5rem)] font-bold tracking-[-0.045em] leading-[1.04] text-white"
             >
               <span className="block">{t.hero.titleLine1}</span>
               <span className="block">{t.hero.titleLine2}</span>
@@ -114,11 +115,11 @@ export function HomePage() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-col sm:flex-row sm:items-center gap-3.5 pt-2"
+              className="flex flex-wrap items-center gap-3 pt-1"
             >
               <a
                 href="#registracija"
-                className="group inline-flex items-center justify-center gap-3 bg-[#0066FF] hover:bg-[#0052CC] text-white text-sm font-semibold px-7 py-4 transition-colors whitespace-nowrap shrink-0"
+                className="group inline-flex items-center justify-center gap-3 rounded-lg bg-[#0066FF] hover:bg-[#0052CC] text-white text-sm font-semibold px-6 py-4 transition-colors whitespace-nowrap"
               >
                 <span>{t.hero.primaryCta}</span>
                 <ArrowRight
@@ -129,11 +130,11 @@ export function HomePage() {
 
               <a
                 href="#paslaugos"
-                className="inline-flex items-center justify-center gap-2 border border-white/25 hover:border-white text-white text-sm font-medium px-7 py-4 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/25 hover:border-white text-white text-sm font-medium px-6 py-4 transition-colors whitespace-nowrap"
               >
                 <span>{t.hero.secondaryCta}</span>
               </a>
-              <a href={SITE_CONFIG.phonePrimaryHref} className="inline-flex items-center justify-center gap-2 rounded-md border border-white/25 hover:border-white text-white text-sm font-semibold px-5 py-4 transition-colors">
+              <a href={SITE_CONFIG.phonePrimaryHref} className="hidden lg:inline-flex items-center justify-center gap-2 rounded-lg border border-white/25 hover:border-white text-white text-sm font-semibold px-5 py-4 transition-colors">
                 <Phone className="w-4 h-4" aria-hidden="true" /> {language === 'lt' ? 'Skambinti' : 'Позвонить'}
               </a>
             </motion.div>
@@ -143,7 +144,7 @@ export function HomePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.6, delay: 0.36 }}
-              className="pt-4"
+              className="pt-2"
             >
               <a
                 href={SITE_CONFIG.googleRating.mapsUrl}
@@ -176,7 +177,7 @@ export function HomePage() {
           </div>
         </div>
 
-        <div className="relative z-10 mx-5 mb-20 sm:mx-8 lg:absolute lg:right-12 lg:bottom-10 lg:mx-0 lg:mb-0">
+        <div className="relative z-10 mx-5 mt-5 mb-20 sm:mx-8 lg:absolute lg:right-12 lg:bottom-10 lg:mx-0 lg:my-0">
           <WorkshopStatus />
         </div>
 

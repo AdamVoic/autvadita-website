@@ -17,6 +17,7 @@ import { SITE_CONFIG } from '../data/siteConfig';
 import { BookingFormData, BookingSubmissionResult } from '../types';
 import { isSelectableWorkday, toIsoDate } from '../utils/businessHours';
 import { submitAppointmentRequest } from '../utils/appointmentService';
+import { BookingEmailDraft } from './BookingEmailDraft';
 
 interface BookingFormProps {
   initialServiceSlug?: string;
@@ -192,6 +193,10 @@ export function BookingForm({ initialServiceSlug = '' }: BookingFormProps) {
 
   const selectedService = SERVICES.find((s) => s.slug === form.serviceSlug);
 
+  if (result?.mode === 'draft') {
+    return <BookingEmailDraft data={result.data} onEdit={() => setResult(null)} />;
+  }
+
   if (result) {
     return (
       <div className="bg-[#111317] border border-white/15 p-8 sm:p-10 text-white space-y-6">
@@ -203,9 +208,9 @@ export function BookingForm({ initialServiceSlug = '' }: BookingFormProps) {
             <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#6FA6FF]">
               {t.booking.demoBannerTitle} · {t.booking.demoReferenceLabel}: {result.referenceId}
             </p>
-            <h3 className="text-2xl font-semibold tracking-tight">{t.booking.demoResultTitle}</h3>
+            <h3 className="text-2xl font-semibold tracking-tight">{language === 'lt' ? 'Užklausa pateikta' : 'Запрос отправлен'}</h3>
             <p className="text-sm sm:text-[15px] text-[#B5BAC3] leading-relaxed">
-              {t.booking.demoResultBody}
+              {language === 'lt' ? 'Serviso komanda patvirtins vizito laiką.' : 'Команда сервиса подтвердит время визита.'}
             </p>
           </div>
         </div>
@@ -284,22 +289,24 @@ export function BookingForm({ initialServiceSlug = '' }: BookingFormProps) {
           <a className="underline" href={SITE_CONFIG.phonePrimaryHref}>{SITE_CONFIG.phonePrimary}</a>.
         </div>
       )}
-      {/* Explicit Demo Mode Banner */}
+      {/* Explain the email handoff before collecting details. */}
       <div className="border border-[#0066FF]/40 bg-[#0066FF]/[0.07] p-4 sm:p-5 flex items-start gap-3.5">
         <Info className="w-4 h-4 text-[#6FA6FF] shrink-0 mt-0.5" aria-hidden="true" />
         <div className="space-y-1 text-xs sm:text-[13px] leading-relaxed">
-          <p className="font-semibold text-white">{t.booking.demoBannerTitle}</p>
-          <p className="text-[#C2C6CE]">{t.booking.demoBannerBody}</p>
+          <p className="font-semibold text-white">{language === 'lt' ? 'Registracija el. paštu' : 'Запись по электронной почте'}</p>
+          <p className="text-[#C2C6CE]">{language === 'lt' ? 'Užpildę formą galėsite paruošti laišką servisui. Laišką išsiųsite patys savo el. pašto programoje.' : 'После заполнения формы можно подготовить письмо сервису и отправить его из своего почтового приложения.'}</p>
         </div>
       </div>
 
       {/* Contact row */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div data-field="fullName">
-          <label className="block text-xs font-medium tracking-[0.04em] text-[#C2C6CE] mb-2">
+          <label htmlFor="booking-name" className="block text-xs font-medium tracking-[0.04em] text-[#C2C6CE] mb-2">
             {t.booking.fields.fullName} *
           </label>
           <input
+            id="booking-name"
+            aria-invalid={Boolean(errors.fullName)}
             type="text"
             autoComplete="name"
             value={form.fullName}
@@ -311,10 +318,12 @@ export function BookingForm({ initialServiceSlug = '' }: BookingFormProps) {
         </div>
 
         <div data-field="phone">
-          <label className="block text-xs font-medium tracking-[0.04em] text-[#C2C6CE] mb-2">
+          <label htmlFor="booking-phone" className="block text-xs font-medium tracking-[0.04em] text-[#C2C6CE] mb-2">
             {t.booking.fields.phone} *
           </label>
           <input
+            id="booking-phone"
+            aria-invalid={Boolean(errors.phone)}
             type="tel"
             autoComplete="tel"
             value={form.phone}
@@ -326,10 +335,12 @@ export function BookingForm({ initialServiceSlug = '' }: BookingFormProps) {
         </div>
 
         <div data-field="email">
-          <label className="block text-xs font-medium tracking-[0.04em] text-[#C2C6CE] mb-2">
+          <label htmlFor="booking-email" className="block text-xs font-medium tracking-[0.04em] text-[#C2C6CE] mb-2">
             {t.booking.fields.email} *
           </label>
           <input
+            id="booking-email"
+            aria-invalid={Boolean(errors.email)}
             type="email"
             autoComplete="email"
             value={form.email}
@@ -344,14 +355,15 @@ export function BookingForm({ initialServiceSlug = '' }: BookingFormProps) {
       {/* Vehicle row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <div>
-          <label className="block text-xs font-medium tracking-[0.04em] text-[#C2C6CE] mb-2">
+          <span id="booking-brand-label" className="block text-xs font-medium tracking-[0.04em] text-[#C2C6CE] mb-2">
             {t.booking.fields.brand} *
-          </label>
-          <div className="grid grid-cols-2 border border-white/15 bg-[#111317]">
+          </span>
+          <div role="group" aria-labelledby="booking-brand-label" className="grid grid-cols-2 border border-white/15 bg-[#111317]">
             {(['BMW', 'MINI'] as const).map((brand) => (
               <button
                 key={brand}
                 type="button"
+                aria-pressed={form.brand === brand}
                 onClick={() => updateField('brand', brand)}
                 className={`py-3 text-sm font-semibold tracking-[0.06em] transition-colors cursor-pointer ${
                   form.brand === brand
@@ -366,10 +378,12 @@ export function BookingForm({ initialServiceSlug = '' }: BookingFormProps) {
         </div>
 
         <div data-field="model">
-          <label className="block text-xs font-medium tracking-[0.04em] text-[#C2C6CE] mb-2">
+          <label htmlFor="booking-model" className="block text-xs font-medium tracking-[0.04em] text-[#C2C6CE] mb-2">
             {t.booking.fields.model} *
           </label>
           <input
+            id="booking-model"
+            aria-invalid={Boolean(errors.model)}
             type="text"
             value={form.model}
             onChange={(e) => updateField('model', e.target.value)}
@@ -380,10 +394,12 @@ export function BookingForm({ initialServiceSlug = '' }: BookingFormProps) {
         </div>
 
         <div data-field="year">
-          <label className="block text-xs font-medium tracking-[0.04em] text-[#C2C6CE] mb-2">
+          <label htmlFor="booking-year" className="block text-xs font-medium tracking-[0.04em] text-[#C2C6CE] mb-2">
             {t.booking.fields.year} *
           </label>
           <input
+            id="booking-year"
+            aria-invalid={Boolean(errors.year)}
             type="text"
             inputMode="numeric"
             maxLength={4}
@@ -396,11 +412,12 @@ export function BookingForm({ initialServiceSlug = '' }: BookingFormProps) {
         </div>
 
         <div>
-          <label className="block text-xs font-medium tracking-[0.04em] text-[#C2C6CE] mb-2">
+          <label htmlFor="booking-plate" className="block text-xs font-medium tracking-[0.04em] text-[#C2C6CE] mb-2">
             {t.booking.fields.licensePlate}{' '}
             <span className="text-[#9499A2] font-normal">{t.booking.fields.licensePlateOptional}</span>
           </label>
           <input
+            id="booking-plate"
             type="text"
             value={form.licensePlate}
             onChange={(e) => updateField('licensePlate', e.target.value.toUpperCase())}
@@ -412,10 +429,12 @@ export function BookingForm({ initialServiceSlug = '' }: BookingFormProps) {
 
       {/* Service selection */}
       <div data-field="serviceSlug">
-        <label className="block text-xs font-medium tracking-[0.04em] text-[#C2C6CE] mb-2">
+        <label htmlFor="booking-service" className="block text-xs font-medium tracking-[0.04em] text-[#C2C6CE] mb-2">
           {t.booking.fields.service} *
         </label>
         <select
+          id="booking-service"
+          aria-invalid={Boolean(errors.serviceSlug)}
           value={form.serviceSlug}
           onChange={(e) => updateField('serviceSlug', e.target.value)}
           className={`${inputBase} ${errors.serviceSlug ? 'border-[#FF6B6B]' : ''}`}
@@ -436,9 +455,9 @@ export function BookingForm({ initialServiceSlug = '' }: BookingFormProps) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Custom Date Picker */}
         <div className="lg:col-span-6 space-y-2" data-field="date">
-          <label className="block text-xs font-medium tracking-[0.04em] text-[#C2C6CE]">
+          <span id="booking-date-label" className="block text-xs font-medium tracking-[0.04em] text-[#C2C6CE]">
             {t.booking.fields.date} *
-          </label>
+          </span>
 
           <div
             className={`bg-[#111317] border p-4 ${
@@ -492,7 +511,7 @@ export function BookingForm({ initialServiceSlug = '' }: BookingFormProps) {
               ))}
             </div>
 
-            <div className="grid grid-cols-7 gap-1">
+            <div role="group" aria-labelledby="booking-date-label" className="grid grid-cols-7 gap-1">
               {calendarDays.map((cell, idx) => {
                 if (!cell) return <div key={`empty-${idx}`} />;
                 const selected = form.date === cell.iso;
@@ -500,6 +519,7 @@ export function BookingForm({ initialServiceSlug = '' }: BookingFormProps) {
                   <button
                     key={cell.iso}
                     type="button"
+                    aria-pressed={selected}
                     disabled={!cell.selectable}
                     title={cell.isWeekend ? t.booking.calendar.closedDayHint : cell.iso}
                     onClick={() => {
@@ -532,21 +552,22 @@ export function BookingForm({ initialServiceSlug = '' }: BookingFormProps) {
 
         {/* Custom Time Picker */}
         <div className="lg:col-span-6 space-y-2" data-field="time">
-          <label className="block text-xs font-medium tracking-[0.04em] text-[#C2C6CE]">
+          <span id="booking-time-label" className="block text-xs font-medium tracking-[0.04em] text-[#C2C6CE]">
             {t.booking.fields.time} *
-          </label>
+          </span>
           <div
             className={`bg-[#111317] border p-4 ${
               errors.time ? 'border-[#FF6B6B]' : 'border-white/15'
             }`}
           >
-            <div className="grid grid-cols-4 gap-2">
+            <div role="group" aria-labelledby="booking-time-label" className="grid grid-cols-4 gap-2">
               {SITE_CONFIG.timeSlots.map((slot) => {
                 const selected = form.time === slot;
                 return (
                   <button
                     key={slot}
                     type="button"
+                    aria-pressed={selected}
                     onClick={() => updateField('time', slot)}
                     className={`py-2.5 text-xs font-medium tabular-nums border transition-colors cursor-pointer ${
                       selected
@@ -570,10 +591,12 @@ export function BookingForm({ initialServiceSlug = '' }: BookingFormProps) {
 
       {/* Description */}
       <div data-field="description">
-        <label className="block text-xs font-medium tracking-[0.04em] text-[#C2C6CE] mb-2">
+        <label htmlFor="booking-description" className="block text-xs font-medium tracking-[0.04em] text-[#C2C6CE] mb-2">
           {t.booking.fields.description} *
         </label>
         <textarea
+          id="booking-description"
+          aria-invalid={Boolean(errors.description)}
           rows={4}
           value={form.description}
           onChange={(e) => updateField('description', e.target.value)}
@@ -591,6 +614,7 @@ export function BookingForm({ initialServiceSlug = '' }: BookingFormProps) {
           <button
             type="button"
             role="checkbox"
+            aria-label={t.booking.fields.privacy}
             aria-checked={form.privacyAccepted}
             onClick={() => updateField('privacyAccepted', !form.privacyAccepted)}
             className={`mt-0.5 w-5 h-5 shrink-0 border inline-flex items-center justify-center transition-colors cursor-pointer ${
@@ -620,7 +644,7 @@ export function BookingForm({ initialServiceSlug = '' }: BookingFormProps) {
       {/* Submit */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-white/10">
         <p className="text-xs text-[#9499A2] max-w-md leading-relaxed">
-          {t.booking.requestNotice}
+          {language === 'lt' ? 'Galutinį vizito laiką patvirtins serviso komanda.' : 'Окончательное время визита подтвердит команда сервиса.'}
         </p>
 
         <button
@@ -628,7 +652,7 @@ export function BookingForm({ initialServiceSlug = '' }: BookingFormProps) {
           disabled={submitting}
           className="inline-flex items-center justify-center gap-2.5 bg-[#0066FF] hover:bg-[#0052CC] disabled:opacity-60 text-white text-sm font-semibold py-4 px-8 transition-colors cursor-pointer whitespace-nowrap shrink-0"
         >
-          <span>{submitting ? t.booking.submitting : t.booking.submit}</span>
+          <span>{submitting ? t.booking.submitting : language === 'lt' ? 'Paruošti laišką' : 'Подготовить письмо'}</span>
           <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>

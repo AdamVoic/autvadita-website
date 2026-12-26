@@ -613,7 +613,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           heading: '3. Registracijos užklausos ir kontaktų duomenys',
           paragraphs: [
             'Užklausos formoje pateikti duomenys (vardas, telefono numeris, el. paštas, automobilio informacija ir gedimo aprašymas) tvarkomi tik tam, kad galėtume atsakyti į užklausą ir suderinti vizito laiką.',
-            'Šioje demonstracinėje svetainės versijoje užklausų forma veikia vietinėje demonstracinėje aplinkoje – duomenys nėra siunčiami į serverį ar trečiosioms šalims.',
+            'Forma paruošia laišką jūsų el. pašto programoje. Duomenys perduodami servisui tik jums išsiuntus laišką. Svetainės forma jų į serverį nesiunčia.',
           ],
         },
         {
@@ -1023,7 +1023,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           heading: '3. Данные заявок и контактов',
           paragraphs: [
             'Данные, указанные в форме записи, предназначены исключительно для ответа на запрос и согласования времени визита.',
-            'В данной демонстрационной версии форма работает локально — введенные данные никуда не передаются.',
+            'Форма подготавливает письмо в вашем почтовом приложении. Данные передаются сервису после отправки письма вами. Сама форма не отправляет их на сервер.',
           ],
         },
         {

@@ -76,7 +76,7 @@ export interface BookingFormData {
 }
 
 export interface BookingSubmissionResult {
-  mode: 'demo' | 'live';
+  mode: 'draft' | 'live';
   referenceId: string;
   submittedAt: string;
   data: BookingFormData;

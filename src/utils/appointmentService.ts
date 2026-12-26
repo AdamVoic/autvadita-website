@@ -9,7 +9,7 @@ import { BookingFormData, BookingSubmissionResult } from '../types';
  * 2. Set SITE_CONFIG.bookingBackendConnected = true.
  * 3. No API keys are ever exposed in frontend code.
  *
- * In demo mode, data is validated client-side and never transmitted.
+ * Without a backend, the client prepares an email draft locally.
  */
 export async function submitAppointmentRequest(
   data: BookingFormData
@@ -26,13 +26,9 @@ export async function submitAppointmentRequest(
     return (await response.json()) as BookingSubmissionResult;
   }
 
-  // Explicit demo mode preview — simulates brief processing without sending data anywhere
-  await new Promise((resolve) => setTimeout(resolve, 420));
-
-  const codeSuffix = String(Math.floor(1000 + Math.random() * 9000));
   return {
-    mode: 'demo',
-    referenceId: `DEMO-${codeSuffix}`,
+    mode: 'draft',
+    referenceId: '',
     submittedAt: new Date().toISOString(),
     data,
   };
